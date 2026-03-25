@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finio — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F0F14; color: #fff; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .card { background: #1A1A24; border: 1px solid rgba(108,99,255,0.2); border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 420px; }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; justify-content: center; }
+  .logo-icon { width: 36px; height: 36px; background: #6C63FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 20px; height: 20px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 2px; }
+  h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+  .sub { color: #A0A0B0; font-size: 14px; text-align: center; margin-bottom: 32px; }
+  label { display: block; font-size: 13px; color: #A0A0B0; margin-bottom: 8px; }
+  input { width: 100%; background: #0F0F14; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 14px 16px; color: #fff; font-size: 15px; font-family: 'Inter', sans-serif; outline: none; margin-bottom: 20px; transition: border 0.2s; }
+  input:focus { border-color: #6C63FF; }
+  .btn { width: 100%; background: #6C63FF; color: white; border: none; border-radius: 10px; padding: 15px; font-size: 16px; font-family: 'Inter', sans-serif; font-weight: 500; cursor: pointer; transition: opacity 0.2s; margin-top: 4px; }
+  .btn:hover { opacity: 0.85; }
+  .link { text-align: center; margin-top: 24px; font-size: 14px; color: #A0A0B0; }
+  .link a { color: #6C63FF; text-decoration: none; }
+  .error { background: rgba(255,79,79,0.15); border: 1px solid rgba(255,79,79,0.3); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: #FF4F4F; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="4" width="16" height="3" rx="1.5" fill="white"/>
+        <rect x="4" y="4" width="3" height="16" rx="1.5" fill="white"/>
+        <rect x="4" y="11" width="11" height="3" rx="1.5" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">FINIO</span>
+  </div>
+  <h2>Welcome back</h2>
+  <p class="sub">Log in to your Finio account</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <label>Email</label>
+    <input type="email" name="email" placeholder="you@example.com" required/>
+    <label>Password</label>
+    <input type="password" name="password" placeholder="••••••••" required/>
+    <button type="submit" class="btn">Log In</button>
+  </form>
+  <div class="link">Don't have an account? <a href="/signup">Sign up</a></div>
+</div>
+</body>
+</html>

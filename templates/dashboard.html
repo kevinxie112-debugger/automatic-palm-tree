@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finio — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --purple:#6C63FF; --bg:#0F0F14; --card:#1A1A24; --muted:#A0A0B0; --buy:#00C896; --hold:#FFB547; --sell:#FF4F4F; }
+  body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; min-height: 100vh; }
+  header { background: var(--card); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 20px; position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; margin-right: 8px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 18px; height: 18px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+  .search-bar { flex: 1; max-width: 400px; display: flex; gap: 8px; }
+  .search-bar input { flex: 1; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; text-transform: uppercase; letter-spacing: 1px; transition: border 0.2s; }
+  .search-bar input:focus { border-color: var(--purple); }
+  .search-bar input::placeholder { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .btn-add { background: var(--purple); color: white; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
+  .btn-add:hover { opacity: 0.85; }
+  .user-info { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .user-email { font-size: 13px; color: var(--muted); }
+  .btn-logout { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--muted); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .btn-logout:hover { border-color: var(--sell); color: var(--sell); }
+  main { padding: 32px 24px; max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .stock-card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 24px; transition: border-color 0.2s; }
+  .stock-card:hover { border-color: rgba(108,99,255,0.3); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .ticker { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 0; transition: color 0.2s; }
+  .remove-btn:hover { color: var(--sell); }
+  .company-name { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+  .price { font-size: 28px; font-weight: 500; }
+  .change { font-size: 13px; padding: 3px 8px; border-radius: 6px; }
+  .change.up { background: rgba(0,200,150,0.15); color: var(--buy); }
+  .change.down { background: rgba(255,79,79,0.15); color: var(--sell); }
+  .chart-wrap { height: 120px; margin-bottom: 16px; }
+  .indicators { display: flex; gap: 16px; margin-bottom: 16px; }
+  .ind { font-size: 12px; color: var(--muted); }
+  .ind span { color: #fff; font-weight: 500; }
+  .signal-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; margin-bottom: 10px; }
+  .signal-badge.BUY { background: rgba(0,200,150,0.15); color: var(--buy); border: 1px solid rgba(0,200,150,0.3); }
+  .signal-badge.HOLD { background: rgba(255,181,71,0.15); color: var(--hold); border: 1px solid rgba(255,181,71,0.3); }
+  .signal-badge.SELL { background: rgba(255,79,79,0.15); color: var(--sell); border: 1px solid rgba(255,79,79,0.3); }
+  .confidence { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .reason { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .loading { text-align: center; padding: 40px; color: var(--muted); }
+  .spinner { width: 32px; height: 32px; border: 3px solid rgba(108,99,255,0.2); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { text-align: center; padding: 80px 20px; color: var(--muted); }
+  .empty h3 { font-family: 'Syne', sans-serif; font-size: 22px; color: #fff; margin-bottom: 12px; }
+  .empty p { margin-bottom: 24px; }
+  .quick-tickers { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .quick-btn { background: var(--card); border: 1px solid rgba(108,99,255,0.3); color: var(--purple); border-radius: 8px; padding: 8px 16px; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; }
+  .quick-btn:hover { background: var(--purple); color: white; }
+  .error-msg { background: rgba(255,79,79,0.1); border: 1px solid rgba(255,79,79,0.3); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--sell); margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/dashboard">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="4" width="16" height="3" rx="1.5" fill="white"/>
+        <rect x="4" y="4" width="3" height="16" rx="1.5" fill="white"/>
+        <rect x="4" y="11" width="11" height="3" rx="1.5" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">FINIO</span>
+  </a>
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Add ticker e.g. AAPL" maxlength="10"/>
+    <button class="btn-add" onclick="addStock()">+ Add</button>
+  </div>
+  <div class="user-info">
+    <span class="user-email">{{ user }}</span>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</header>
+<main>
+  <div id="error-msg" class="error-msg"></div>
+  <div id="grid" class="grid"></div>
+</main>
+<script>
+const charts = {};
+
+async function loadWatchlist() {
+  const res = await fetch('/api/watchlist');
+  const tickers = await res.json();
+  const grid = document.getElementById('grid');
+  if (!tickers.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>Your watchlist is empty</h3>
+      <p>Search for a ticker above to get started</p>
+      <div class="quick-tickers">
+        <button class="quick-btn" onclick="quickAdd('AAPL')">AAPL</button>
+        <button class="quick-btn" onclick="quickAdd('TSLA')">TSLA</button>
+        <button class="quick-btn" onclick="quickAdd('NVDA')">NVDA</button>
+        <button class="quick-btn" onclick="quickAdd('MSFT')">MSFT</button>
+      </div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  tickers.forEach(t => loadCard(t));
+}
+
+function quickAdd(ticker) {
+  document.getElementById('search').value = ticker;
+  addStock();
+}
+
+async function addStock() {
+  const input = document.getElementById('search');
+  const ticker = input.value.trim().toUpperCase();
+  if (!ticker) return;
+  const errEl = document.getElementById('error-msg');
+  errEl.style.display = 'none';
+  input.value = '';
+  await fetch('/api/watchlist/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ticker}) });
+  loadCard(ticker);
+}
+
+async function removeStock(ticker) {
+  await fetch('/api/watchlist/remove', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ticker}) });
+  const card = document.getElementById('card-'+ticker);
+  if (card) card.remove();
+  const grid = document.getElementById('grid');
+  if (!grid.children.length) loadWatchlist();
+}
+
+async function loadCard(ticker) {
+  const grid = document.getElementById('grid');
+  const existing = document.getElementById('card-'+ticker);
+  if (existing) return;
+
+  const card = document.createElement('div');
+  card.className = 'stock-card';
+  card.id = 'card-'+ticker;
+  card.innerHTML = `<div class="loading"><div class="spinner"></div><div>${ticker}</div></div>`;
+  grid.appendChild(card);
+
+  const res = await fetch('/api/stock/'+ticker);
+  const data = await res.json();
+
+  if (data.error) {
+    card.innerHTML = `<div style="color:#FF4F4F;font-size:14px">❌ ${ticker}: ${data.error}</div>`;
+    setTimeout(() => { removeStock(ticker); card.remove(); }, 3000);
+    return;
+  }
+
+  const changeClass = data.change >= 0 ? 'up' : 'down';
+  const changeStr = (data.change >= 0 ? '+' : '') + data.change + '%';
+  const sigColor = data.signal === 'BUY' ? '#00C896' : data.signal === 'SELL' ? '#FF4F4F' : '#FFB547';
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="ticker">${data.ticker}</div>
+      <button class="remove-btn" onclick="removeStock('${data.ticker}')">×</button>
+    </div>
+    <div class="company-name">${data.name}</div>
+    <div class="price-row">
+      <div class="price">$${data.price}</div>
+      <div class="change ${changeClass}">${changeStr}</div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart-${data.ticker}"></canvas></div>
+    <div class="indicators">
+      <div class="ind">RSI <span>${data.rsi}</span></div>
+      <div class="ind">MACD <span>${data.macd}</span></div>
+    </div>
+    <div class="signal-badge ${data.signal}">${data.signal}</div>
+    <div class="confidence">Confidence: ${data.confidence}</div>
+    <div class="reason">${data.reason}</div>
+  `;
+
+  const ctx = document.getElementById('chart-'+data.ticker).getContext('2d');
+  const color = data.signal === 'BUY' ? '#00C896' : data.signal === 'SELL' ? '#FF4F4F' : '#6C63FF';
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.dates,
+      datasets: [{ data: data.prices, borderColor: color, borderWidth: 2, pointRadius: 0, tension: 0.3, fill: true,
+        backgroundColor: (ctx) => {
+          const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+          g.addColorStop(0, color+'40'); g.addColorStop(1, color+'00'); return g;
+        }
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false } } }
+  });
+}
+
+document.getElementById('search').addEventListener('keydown', e => { if (e.key === 'Enter') addStock(); });
+loadWatchlist();
+</script>
+</body>
+</html>
